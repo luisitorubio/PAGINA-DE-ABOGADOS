@@ -1,0 +1,294 @@
+import React, { useState, useEffect } from 'react';
+import { Heart, X, MessageCircle, ShieldCheck, Scale, Users, Briefcase, ChevronRight, Info } from 'lucide-react';
+
+const LAWYERS_DATA = [
+  {
+    id: 1,
+    name: "Lic. Roberto Méndez",
+    specialty: "Despidos Injustificados",
+    experience: "12 años",
+    bio: "Experto en rescisión de relaciones laborales y cálculo de liquidaciones conforme al Art. 47.",
+    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=400",
+    tags: ["Liquidaciones", "Finiquitos", "Juicios Orales"]
+  },
+  {
+    id: 2,
+    name: "Dra. Elena García",
+    specialty: "Acoso y Discriminación",
+    experience: "8 años",
+    bio: "Especialista en protocolos de prevención de violencia laboral y NOM-035.",
+    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400",
+    tags: ["Derechos Humanos", "Género", "Conciliación"]
+  },
+  {
+    id: 3,
+    name: "Mtro. Sergio Ortiz",
+    specialty: "Sindicatos y Contratos",
+    experience: "15 años",
+    bio: "Asesor en negociaciones colectivas y legitimación de contratos ante el CFCRL.",
+    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=400",
+    tags: ["Sindicatos", "CCT", "Huelgas"]
+  },
+  {
+    id: 4,
+    name: "Lic. Claudia Rivas",
+    specialty: "Seguridad Social (IMSS)",
+    experience: "10 años",
+    bio: "Gestión de pensiones, riesgos de trabajo e incapacidades ante autoridades federales.",
+    image: "https://images.unsplash.com/photo-1580894732444-8fecef2171c4?auto=format&fit=crop&q=80&w=400",
+    tags: ["Pensiones", "Afores", "Riesgos"]
+  }
+];
+
+const App = () => {
+  const [view, setView] = useState('home'); // home, swiper, chat
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedLawyer, setSelectedLawyer] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inputText, setInputText] = useState("");
+
+  const handleLike = () => {
+    setSelectedLawyer(LAWYERS_DATA[currentIndex]);
+    setView('confirm');
+  };
+
+  const handlePass = () => {
+    if (currentIndex < LAWYERS_DATA.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+    } else {
+      setCurrentIndex(0); // Loop back for demo
+    }
+  };
+
+  const startChat = () => {
+    setMessages([
+      { sender: 'bot', text: `Hola, soy ${selectedLawyer.name}. He visto que necesitas ayuda con un caso de ${selectedLawyer.specialty}. ¿Podrías contarme brevemente qué sucedió?` }
+    ]);
+    setView('chat');
+  };
+
+  const sendMessage = (e) => {
+    e.preventDefault();
+    if (!inputText.trim()) return;
+    
+    const newMessages = [...messages, { sender: 'user', text: inputText }];
+    setMessages(newMessages);
+    setInputText("");
+
+    // Simple bot reply simulation
+    setTimeout(() => {
+      setMessages(prev => [...prev, { 
+        sender: 'bot', 
+        text: "Entiendo la situación. De acuerdo con la Ley Federal del Trabajo, esto podría requerir una revisión de su contrato. ¿Tiene los documentos a la mano?" 
+      }]);
+    }, 1000);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+      {/* Header */}
+      <nav className="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setView('home')}>
+            <Scale className="text-blue-700 w-8 h-8" />
+            <span className="text-2xl font-black tracking-tighter text-blue-900">FEBA</span>
+          </div>
+          <div className="text-sm font-medium text-slate-500 uppercase tracking-widest">Justicia Laboral</div>
+        </div>
+      </nav>
+
+      <main className="max-w-4xl mx-auto p-4 pb-24">
+        {/* VIEW: HOME */}
+        {view === 'home' && (
+          <div className="space-y-8 py-8 animate-in fade-in duration-700">
+            <section className="text-center space-y-4">
+              <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900">
+                Tus derechos no son negociables.
+              </h1>
+              <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                En FEBA somos expertos en la Ley Federal del Trabajo. Te ayudamos a encontrar al abogado ideal para tu caso específico en segundos.
+              </p>
+              <button 
+                onClick={() => setView('swiper')}
+                className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105 shadow-xl shadow-blue-200"
+              >
+                Encontrar mi Abogado
+              </button>
+            </section>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
+              <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <ShieldCheck className="text-blue-600 mb-4 w-10 h-10" />
+                <h3 className="font-bold text-xl mb-2">Protección Federal</h3>
+                <p className="text-slate-500 text-sm">Especialistas en la LFT mexicana y procedimientos ante el Centro Federal de Conciliación.</p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <Users className="text-blue-600 mb-4 w-10 h-10" />
+                <h3 className="font-bold text-xl mb-2">Match Personalizado</h3>
+                <p className="text-slate-500 text-sm">Selecciona al experto que mejor se adapte a tu tipo de conflicto laboral.</p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <Briefcase className="text-blue-600 mb-4 w-10 h-10" />
+                <h3 className="font-bold text-xl mb-2">Casos Ganados</h3>
+                <p className="text-slate-500 text-sm">+500 laudos a favor de trabajadores en el último año.</p>
+              </div>
+            </div>
+
+            <section className="bg-blue-50 p-8 rounded-3xl border border-blue-100">
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <Info className="text-blue-700" /> ¿Sabías que?
+              </h2>
+              <ul className="space-y-3">
+                <li className="flex gap-3 text-slate-700">
+                  <ChevronRight className="text-blue-700 flex-shrink-0" />
+                  <span>Tienes <strong>2 meses</strong> para demandar por despido injustificado desde la fecha de separación.</span>
+                </li>
+                <li className="flex gap-3 text-slate-700">
+                  <ChevronRight className="text-blue-700 flex-shrink-0" />
+                  <span>La indemnización constitucional corresponde a <strong>3 meses de salario</strong> integrado.</span>
+                </li>
+                <li className="flex gap-3 text-slate-700">
+                  <ChevronRight className="text-blue-700 flex-shrink-0" />
+                  <span>El reparto de utilidades (PTU) debe pagarse a más tardar el <strong>30 de mayo</strong>.</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        )}
+
+        {/* VIEW: SWIPER */}
+        {view === 'swiper' && (
+          <div className="flex flex-col items-center justify-center py-10 animate-in slide-in-from-bottom-10 duration-500">
+            <h2 className="text-2xl font-bold mb-6">Desliza para elegir tu defensa</h2>
+            
+            <div className="relative w-full max-w-sm aspect-[3/4] bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+              <img 
+                src={LAWYERS_DATA[currentIndex].image} 
+                alt={LAWYERS_DATA[currentIndex].name}
+                className="w-full h-2/3 object-cover"
+              />
+              <div className="p-6 bg-gradient-to-t from-white via-white to-transparent">
+                <h3 className="text-2xl font-black text-slate-900">{LAWYERS_DATA[currentIndex].name}</h3>
+                <p className="text-blue-700 font-bold text-sm mb-2">{LAWYERS_DATA[currentIndex].specialty}</p>
+                <p className="text-slate-600 text-sm line-clamp-2 mb-4">{LAWYERS_DATA[currentIndex].bio}</p>
+                <div className="flex flex-wrap gap-2">
+                  {LAWYERS_DATA[currentIndex].tags.map(tag => (
+                    <span key={tag} className="text-[10px] bg-slate-100 px-2 py-1 rounded-full text-slate-500 font-bold uppercase tracking-wider">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-6 mt-8">
+              <button 
+                onClick={handlePass}
+                className="w-16 h-16 flex items-center justify-center bg-white border-2 border-red-100 text-red-500 rounded-full shadow-lg hover:bg-red-50 transition-colors"
+              >
+                <X size={32} />
+              </button>
+              <button 
+                onClick={handleLike}
+                className="w-16 h-16 flex items-center justify-center bg-blue-700 text-white rounded-full shadow-lg hover:bg-blue-800 transition-transform active:scale-90"
+              >
+                <Heart size={32} fill="currentColor" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* VIEW: CONFIRMATION */}
+        {view === 'confirm' && (
+          <div className="max-w-md mx-auto py-12 text-center space-y-6 animate-in zoom-in duration-300">
+            <div className="relative inline-block">
+              <img src={selectedLawyer.image} className="w-32 h-32 rounded-full border-4 border-blue-600 mx-auto object-cover" />
+              <div className="absolute -bottom-2 -right-2 bg-green-500 p-2 rounded-full text-white">
+                <ShieldCheck size={20} />
+              </div>
+            </div>
+            <h2 className="text-3xl font-black italic uppercase">¡Es un Match!</h2>
+            <p className="text-slate-600">
+              Has seleccionado a <strong>{selectedLawyer.name}</strong> para llevar tu caso. 
+              Este abogado tiene un 98% de éxito en casos similares al tuyo.
+            </p>
+            <div className="space-y-3">
+              <button 
+                onClick={startChat}
+                className="w-full bg-blue-700 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-800 transition-all"
+              >
+                <MessageCircle size={20} /> Iniciar Consulta Gratuita
+              </button>
+              <button 
+                onClick={() => setView('swiper')}
+                className="w-full bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200"
+              >
+                Seguir buscando
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* VIEW: CHAT */}
+        {view === 'chat' && (
+          <div className="flex flex-col h-[70vh] bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-200 animate-in slide-in-from-right-10 duration-500">
+            <div className="bg-blue-900 p-4 text-white flex items-center gap-4">
+              <img src={selectedLawyer.image} className="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <h4 className="font-bold leading-none">{selectedLawyer.name}</h4>
+                <span className="text-[10px] text-blue-300 uppercase tracking-widest font-bold">En línea • Especialista LFT</span>
+              </div>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+              {messages.map((msg, idx) => (
+                <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] p-4 rounded-2xl text-sm ${
+                    msg.sender === 'user' 
+                    ? 'bg-blue-700 text-white rounded-tr-none shadow-md shadow-blue-100' 
+                    : 'bg-white text-slate-800 rounded-tl-none border border-slate-200'
+                  }`}>
+                    {msg.text}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={sendMessage} className="p-4 bg-white border-t border-slate-200 flex gap-2">
+              <input 
+                type="text" 
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder="Escribe tu consulta aquí..."
+                className="flex-1 bg-slate-100 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+              />
+              <button type="submit" className="bg-blue-700 text-white p-2 rounded-xl hover:bg-blue-800">
+                <ChevronRight />
+              </button>
+            </form>
+          </div>
+        )}
+      </main>
+      
+      {/* Bottom Nav Mockup */}
+      <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4">
+        <div className="max-w-4xl mx-auto flex justify-around text-slate-400">
+          <button className={`flex flex-col items-center gap-1 ${view === 'home' ? 'text-blue-700' : ''}`} onClick={() => setView('home')}>
+            <Scale size={20} />
+            <span className="text-[10px] font-bold">INICIO</span>
+          </button>
+          <button className={`flex flex-col items-center gap-1 ${view === 'swiper' ? 'text-blue-700' : ''}`} onClick={() => setView('swiper')}>
+            <Heart size={20} />
+            <span className="text-[10px] font-bold">DESCUBRIR</span>
+          </button>
+          <button className={`flex flex-col items-center gap-1 ${view === 'chat' ? 'text-blue-700' : ''}`} onClick={() => (selectedLawyer ? setView('chat') : null)}>
+            <MessageCircle size={20} />
+            <span className="text-[10px] font-bold">CHAT</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
